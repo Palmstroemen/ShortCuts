@@ -14,11 +14,11 @@
 #               command icon. Click a sequence-prefix key to show all its
 #               continuations. "Overview" resets.
 
-from qt_compat import QtWidgets, QtGui, QtCore
+from freecad.ShortCuts.qt_compat import QtWidgets, QtGui, QtCore
 
-import Keyboard_Detect
-import Keyboard_Templates
-import Shortcut_Model
+from freecad.ShortCuts import Keyboard_Detect
+from freecad.ShortCuts import Keyboard_Templates
+from freecad.ShortCuts import Shortcut_Model
 
 # Geometry: a key cell is KEYSIZE plus a GAP; keys are placed in key units.
 # Kept compact so a full keyboard - with a numeric keypad later - still fits.

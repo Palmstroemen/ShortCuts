@@ -16,6 +16,6 @@
   <url type="repository" branch="master">https://github.com/Palmstroemen/ShortCuts.git</url>
   <url type="readme">https://raw.githubusercontent.com/Palmstroemen/ShortCuts/master/README.md</url>
   <url type="bugtracker">https://github.com/Palmstroemen/ShortCuts/issues</url>
-  <icon>Resources/icons/ShortCuts.svg</icon>
+  <icon>freecad/ShortCuts/Resources/icons/ShortCuts.svg</icon>
   <author>triplus</author>
 </package>

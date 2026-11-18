@@ -26,7 +26,7 @@ def shortCuts():
     from PySide import QtCore
     import FreeCADGui as Gui
     import FreeCAD as App
-    from ShortCutsLocator import delayTimer
+    from freecad.ShortCuts.ShortCutsLocator import delayTimer
 
     macOS = False
 
@@ -1098,7 +1098,7 @@ def shortCuts():
             startTimer.stop()
             startTimer.deleteLater()
             mw.workbenchActivated.connect(applyShortcuts)
-            import ShortCuts_Gui
+            from freecad.ShortCuts import ShortCuts_Gui
 
     def onPreStart():
         """"""

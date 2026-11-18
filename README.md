@@ -6,7 +6,7 @@ This is a maintained fork of the original *ShortCuts* add-on by triplus, kept
 working on current FreeCAD (1.x, Qt6) and extended with a keyboard view, direct
 assignment and a printable cheat sheet.
 
-![Keyboard view](Resources/icons/ShortCuts.svg)
+![Keyboard view](freecad/ShortCuts/Resources/icons/ShortCuts.svg)
 
 ## Features
 
@@ -40,7 +40,7 @@ Once published, install *ShortCuts* from FreeCAD's **Tools → Addon manager**.
 ### Manual
 
 Clone or copy this repository into your FreeCAD `Mod` directory, so that
-`InitGui.py` sits at `.../Mod/ShortCuts/InitGui.py`:
+`package.xml` sits at `.../Mod/ShortCuts/package.xml`:
 
 - Linux: `~/.local/share/FreeCAD/Mod/ShortCuts/`
 - macOS: `~/Library/Application Support/FreeCAD/Mod/ShortCuts/`

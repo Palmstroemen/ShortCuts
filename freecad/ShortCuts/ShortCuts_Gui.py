@@ -725,7 +725,7 @@ def database(source=None, workbench=None, commands=None):
     if not splitIndex(source, workbench):
         p.GetGroup(source).RemGroup(workbench)
 
-import Keyboard_Layout as kb
+from freecad.ShortCuts import Keyboard_Layout as kb
 
 def preferences():
     """ShortCuts preferences dialog."""
