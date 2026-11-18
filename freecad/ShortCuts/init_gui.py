@@ -1099,6 +1099,8 @@ def shortCuts():
             startTimer.deleteLater()
             mw.workbenchActivated.connect(applyShortcuts)
             from freecad.ShortCuts import ShortCuts_Gui
+            from freecad.ShortCuts import Overlay_Keyboard
+            Overlay_Keyboard.install()
 
     def onPreStart():
         """"""

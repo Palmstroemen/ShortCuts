@@ -571,6 +571,45 @@ def workbenchCommands(workbench):
     return names or None
 
 
+def overlayEntries():
+    """Shortcut entries for the active workbench, for the pop-up keyboard overlay.
+
+    Mirrors the keyboard feed in updateTable() but stands alone so the global
+    overlay can call it without the preferences dialog open: refresh the action
+    map, then collect every command that has a shortcut and applies to the
+    active workbench (its own commands plus the always-active global Std_ ones).
+    Returns (entries, dim_global) ready for KeyboardLayout.set_shortcuts().
+    """
+    updateActions()
+    try:
+        workbench = Gui.activeWorkbench().__class__.__name__
+    except Exception:
+        workbench = None
+    allowed = workbenchCommands(workbench)
+    mode = "wb" if allowed is not None else "all"
+
+    def _is_global(name):
+        return name.startswith("Std_")
+
+    entries = []
+    for i in actions:
+        sc = actions[i].shortcut().toString()
+        if not sc:
+            continue
+        is_global = _is_global(i)
+        if mode == "wb" and not is_global and i not in allowed:
+            continue
+        ic = actions[i].icon()
+        entries.append({
+            "text": cleanCommandText(actions[i].text().replace("&", ""), sc),
+            "shortcut": sc,
+            "icon": ic if (ic and not ic.isNull()) else None,
+            "global": is_global,
+            "command": actions[i].objectName(),
+        })
+    return entries, (mode == "wb")
+
+
 def updateTable(wbSelector, table, keyboard=None):
     """Update table widget items."""
     #workbench = wbSelector.itemData(wbSelector.currentIndex())
@@ -1003,6 +1042,18 @@ def preferences():
     # Layout: a narrow workbench column on the left; one wide column on the right
     # holding the keyboard with the function list stacked underneath it. Print and
     # Close sit top-right, in line with the keyboard's own Layout/Shape controls.
+    # Toggle for the global pop-up overlay (shown while a modifier is held).
+    from freecad.ShortCuts import Overlay_Keyboard
+    overlayChk = QtWidgets.QCheckBox("Pop-up on modifier")
+    overlayChk.setToolTip(
+        "Show the keyboard as a floating overlay while you hold Ctrl / Shift /\n"
+        "Alt (or Caps Lock for the direct, no-modifier shortcuts), anywhere in\n"
+        "FreeCAD - without opening this window.")
+    overlayChk.setChecked(Overlay_Keyboard.controller().is_enabled())
+    overlayChk.toggled.connect(
+        lambda on: Overlay_Keyboard.controller().set_enabled(on))
+    keyboard.add_header_widget(overlayChk)
+
     keyboard.add_header_widget(btnPrint)
     keyboard.add_header_widget(btnClose)
 

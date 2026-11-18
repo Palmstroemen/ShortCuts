@@ -127,10 +127,11 @@ class _KeyDragger(QtCore.QObject):
 
 
 class KeyboardLayout(QtWidgets.QWidget):
-    def __init__(self, manual_override=None):
+    def __init__(self, manual_override=None, compact=False):
         super().__init__()
 
         self.manual_override = manual_override
+        self.compact = compact
         self.layout_meta = {}
 
         self.entries = []          # [{text, shortcut, icon, global}]
@@ -175,7 +176,9 @@ class KeyboardLayout(QtWidgets.QWidget):
         self.reset_button.setToolTip("Clear the focus and show all shortcuts")
         self.reset_button.clicked.connect(self._reset_focus)
 
-        self._controls = controls = QtWidgets.QHBoxLayout()
+        self._controls_bar = QtWidgets.QWidget()
+        self._controls = controls = QtWidgets.QHBoxLayout(self._controls_bar)
+        controls.setContentsMargins(0, 0, 0, 0)
         controls.addWidget(QtWidgets.QLabel("Layout:"))
         controls.addWidget(self.layout_selector)
         controls.addSpacing(10)
@@ -184,16 +187,21 @@ class KeyboardLayout(QtWidgets.QWidget):
         controls.addSpacing(10)
         controls.addWidget(self.reset_button)
         controls.addStretch()
-        outer.addLayout(controls)
+        outer.addWidget(self._controls_bar)
 
         # Separate the controls from the keyboard so the combo boxes don't read
         # as part of it.
         outer.addSpacing(8)
-        separator = QtWidgets.QFrame()
+        self._separator = separator = QtWidgets.QFrame()
         separator.setFrameShape(QtWidgets.QFrame.HLine)
         separator.setFrameShadow(QtWidgets.QFrame.Sunken)
         outer.addWidget(separator)
         outer.addSpacing(8)
+
+        # Overlay/compact mode: show only the board (no selectors or divider).
+        if compact:
+            self._controls_bar.hide()
+            separator.hide()
 
         # Board: keys are positioned absolutely on this container; it also
         # receives commands dragged from the shortcut list onto a key.
@@ -216,9 +224,13 @@ class KeyboardLayout(QtWidgets.QWidget):
         # on-screen key were clicked. An application-wide filter catches them
         # whatever holds focus inside the dialog; Qt drops it when we are
         # destroyed.
-        app = QtWidgets.QApplication.instance()
-        if app is not None:
-            app.installEventFilter(self)
+        # The dialog lets the real Ctrl/Shift/Alt keys toggle layers via this
+        # app-wide filter. The overlay drives its layer directly, so compact
+        # mode skips the filter to stay a passive display.
+        if not compact:
+            app = QtWidgets.QApplication.instance()
+            if app is not None:
+                app.installEventFilter(self)
 
         self._rebuild()
 
