@@ -1054,6 +1054,24 @@ def preferences():
         lambda on: Overlay_Keyboard.controller().set_enabled(on))
     keyboard.add_header_widget(overlayChk)
 
+    # Hold-delay before the overlay appears. The modifiers are pressed constantly
+    # during normal editing, so a longer delay keeps it from flashing; a shorter
+    # one makes it feel snappier. Follows the checkbox so it reads as its setting.
+    overlayDelay = QtWidgets.QSpinBox()
+    overlayDelay.setRange(0, 2000)
+    overlayDelay.setSingleStep(50)
+    overlayDelay.setSuffix(" ms")
+    overlayDelay.setToolTip(
+        "How long a modifier must be held before the overlay appears.\n"
+        "Raise it if the overlay pops up during normal editing; lower it\n"
+        "to make it appear sooner.")
+    overlayDelay.setValue(Overlay_Keyboard.controller().delay_ms())
+    overlayDelay.setEnabled(overlayChk.isChecked())
+    overlayChk.toggled.connect(overlayDelay.setEnabled)
+    overlayDelay.valueChanged.connect(
+        lambda ms: Overlay_Keyboard.controller().set_delay_ms(ms))
+    keyboard.add_header_widget(overlayDelay)
+
     keyboard.add_header_widget(btnPrint)
     keyboard.add_header_widget(btnClose)
 

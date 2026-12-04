@@ -212,6 +212,18 @@ class _Controller(QtCore.QObject):
             self._cancel()
             self._hide()
 
+    def delay_ms(self):
+        return self._delay_ms
+
+    def set_delay_ms(self, ms):
+        self._delay_ms = max(0, int(ms))
+        try:
+            App.ParamGet(_PARAM).SetInt(_DELAY_KEY, self._delay_ms)
+        except Exception:
+            pass
+        # A pending show keeps the old delay; cancel it so the new one applies.
+        self._cancel()
+
     # --- lifecycle ---------------------------------------------------------
 
     def install(self):
