@@ -173,7 +173,8 @@ class _Controller(QtCore.QObject):
     def __init__(self):
         super().__init__()
         self._win = None
-        self._installed = False
+        self._installed = False   # workbenchActivated hooked up
+        self._filtering = False   # app-wide key event filter currently installed
         self._dirty = True        # cache needs a refresh for the active workbench
 
         self._timer = QtCore.QTimer(self)   # hold-delay before showing
@@ -205,10 +206,13 @@ class _Controller(QtCore.QObject):
         except Exception:
             pass
         if self._enabled:
-            # Build the window and warm the cache now, so the first hold is fast.
+            # Watch keys and build/warm the cache now, so the first hold is fast.
+            self._start_filtering()
             self._dirty = True
             QtCore.QTimer.singleShot(0, self._refresh_and_warm)
         else:
+            # Stop seeing every key press once the overlay is off again.
+            self._stop_filtering()
             self._cancel()
             self._hide()
 
@@ -227,18 +231,34 @@ class _Controller(QtCore.QObject):
     # --- lifecycle ---------------------------------------------------------
 
     def install(self):
-        if self._installed:
+        """Hook into workbench changes. The app-wide key event filter is not
+        installed here: it goes in only while the overlay is enabled (see
+        _start_filtering), so a disabled overlay costs nothing per key press."""
+        if not self._installed:
+            try:
+                Gui.getMainWindow().workbenchActivated.connect(self._on_workbench)
+            except Exception:
+                pass
+            self._installed = True
+        if self._enabled:
+            self._start_filtering()
+            QtCore.QTimer.singleShot(0, self._refresh_and_warm)
+
+    def _start_filtering(self):
+        if self._filtering:
             return
         app = QtWidgets.QApplication.instance()
         if app is not None:
             app.installEventFilter(self)
-            self._installed = True
-        try:
-            Gui.getMainWindow().workbenchActivated.connect(self._on_workbench)
-        except Exception:
-            pass
-        if self._enabled:
-            QtCore.QTimer.singleShot(0, self._refresh_and_warm)
+            self._filtering = True
+
+    def _stop_filtering(self):
+        if not self._filtering:
+            return
+        app = QtWidgets.QApplication.instance()
+        if app is not None:
+            app.removeEventFilter(self)
+        self._filtering = False
 
     def _window(self):
         if self._win is None:
