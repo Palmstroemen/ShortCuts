@@ -218,11 +218,22 @@ def showCheatSheet(keyboard, title):
 
     Falls back to the plain report-view dump if Qt's print support is missing.
     """
+    # FreeCAD's PySide shim does not reliably re-export QtPrintSupport, so fall
+    # back to the Qt binding directly before giving up on the print preview.
     try:
         from PySide import QtPrintSupport
     except Exception:
-        printShortcuts()
-        return
+        try:
+            from PySide6 import QtPrintSupport
+        except Exception:
+            try:
+                from PySide2 import QtPrintSupport
+            except Exception:
+                App.Console.PrintWarning(
+                    "ShortCuts: Qt print support is unavailable; writing the "
+                    "shortcut list to the report view instead.\n")
+                printShortcuts()
+                return
 
     rows = keyboard.cheat_entries() if hasattr(keyboard, "cheat_entries") else []
 
