@@ -866,7 +866,8 @@ def shortCuts():
                              .SetString("shortcut",
                                         item.text().upper()))
                     else:
-                        print("ShortCuts: " + activeWB + " database is full.")
+                        App.Console.PrintWarning(
+                            "ShortCuts: " + activeWB + " database is full.\n")
                 elif activeWB and item.data(32):
                     try:
                         deleteGroup(activeWB, item.data(32).encode("UTF-8"))

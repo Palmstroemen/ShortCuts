@@ -51,7 +51,7 @@ def wbIcon(i):
                              .split('"', 1)[1])
                             .rsplit('"', 1)[0])
             icon = QtGui.QIcon(QtGui.QPixmap(icon))
-        except:
+        except Exception:
             icon = QtGui.QIcon(":/icons/freecad")
     else:
         icon = QtGui.QIcon(QtGui.QPixmap(i))
@@ -833,8 +833,9 @@ def preferences():
             wb = selected_item.data(QtCore.Qt.UserRole)
             try:
                 Gui.activateWorkbench(wb)
-            except:
-                a = 2 # dummy reaction.
+            except Exception:
+                App.Console.PrintLog(
+                    "ShortCuts: could not activate workbench '%s'.\n" % wb)
         updateTable(wbSelector, table, keyboard)
 
     wbSelector.itemSelectionChanged.connect(onCurrentWBchanged)
