@@ -1134,8 +1134,37 @@ def onPreferences():
     dia.showMaximized()
 
 
+class ShortCutsManagerCommand:
+    """Command that opens the ShortCuts manager dialog."""
+
+    def GetResources(self):
+        return {"Pixmap": path + "ShortCuts.svg",
+                "MenuText": "Shortcuts manager",
+                "ToolTip": "Open the ShortCuts manager to view and "
+                           "edit keyboard shortcuts"}
+
+    def Activated(self):
+        onPreferences()
+
+    def IsActive(self):
+        return True
+
+
+class ShortCutsManipulator:
+    """Add the ShortCuts manager to the Tools menu through FreeCAD's
+    workbench-manipulator mechanism. FreeCAD rebuilds the menu from this
+    on every workbench activation, so the entry does not accumulate."""
+
+    def modifyMenuBar(self):
+        if Gui.Command.get("ShortCuts_Manager"):
+            return [{"append": "ShortCuts_Manager",
+                     "menuItem": "Std_DlgCustomize"}]
+        return []
+
+
 def accessoriesMenu():
-    """Add ShortCuts preferences to accessories menu."""
+    """Fallback menu integration for FreeCAD builds without
+    WorkbenchManipulator support: add the manager to an Accessories menu."""
     pref = QtGui.QAction(mw)
     pref.setText("Shortcuts Manager")
     pref.setObjectName("ShortCutsManager")
@@ -1165,8 +1194,12 @@ def accessoriesMenu():
             mw.workbenchActivated.connect(addMenu)
 
 
+manipulator = None
+
+
 def onStart():
     """Start shortcuts."""
+    global manipulator
     start = False
     try:
         mw.workbenchActivated
@@ -1178,7 +1211,17 @@ def onStart():
         timer.stop()
         timer.deleteLater()
         onWorkbench()
-        accessoriesMenu()
+
+        if not Gui.Command.get("ShortCuts_Manager"):
+            Gui.addCommand("ShortCuts_Manager", ShortCutsManagerCommand())
+
+        if (hasattr(Gui, "addWorkbenchManipulator")
+                and Gui.Command.get("ShortCuts_Manager")):
+            manipulator = ShortCutsManipulator()
+            Gui.addWorkbenchManipulator(manipulator)
+        else:
+            accessoriesMenu()
+
         mw.workbenchActivated.connect(onWorkbench)
 
 
