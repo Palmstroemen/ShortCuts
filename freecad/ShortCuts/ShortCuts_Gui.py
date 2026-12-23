@@ -1174,12 +1174,9 @@ def onStart():
 
 
 def onPreStart():
-    """Improve start reliability and maintain FreeCAD 0.16 support."""
-    if App.Version()[1] < "17":
+    """Start once the FreeCAD GUI event loop is ready."""
+    if mw.property("eventLoop"):
         onStart()
-    else:
-        if mw.property("eventLoop"):
-            onStart()
 
 
 timer = QtCore.QTimer()

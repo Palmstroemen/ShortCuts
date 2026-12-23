@@ -1103,12 +1103,9 @@ def shortCuts():
             Overlay_Keyboard.install()
 
     def onPreStart():
-        """"""
-        if App.Version()[1] < "17":
+        """Start once the FreeCAD GUI event loop is ready."""
+        if mw.property("eventLoop"):
             onStart()
-        else:
-            if mw.property("eventLoop"):
-                onStart()
 
     startTimer = delayTimer()
     startTimer.timeout.connect(onPreStart)
