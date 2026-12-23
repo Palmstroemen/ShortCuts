@@ -10,8 +10,10 @@
 # port.
 
 try:
-    from PySide6 import QtWidgets, QtGui, QtCore  # noqa: F401
-    QT_VERSION = 6
-except ImportError:  # pragma: no cover - depends on the host's Qt binding
-    from PySide2 import QtWidgets, QtGui, QtCore  # noqa: F401
-    QT_VERSION = 5
+    # FreeCAD's own Qt binding shim (the convention for add-ons).
+    from PySide import QtWidgets, QtGui, QtCore  # noqa: F401
+except ImportError:  # pragma: no cover - standalone, outside FreeCAD
+    try:
+        from PySide6 import QtWidgets, QtGui, QtCore  # noqa: F401
+    except ImportError:
+        from PySide2 import QtWidgets, QtGui, QtCore  # noqa: F401

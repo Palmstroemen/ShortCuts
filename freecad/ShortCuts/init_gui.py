@@ -22,8 +22,7 @@ def shortCuts():
     ShortCuts overlay for FreeCAD.
     """
     import platform
-    from PySide import QtGui
-    from PySide import QtCore
+    from PySide import QtGui, QtCore, QtWidgets
     import FreeCADGui as Gui
     import FreeCAD as App
     from freecad.ShortCuts.ShortCutsLocator import delayTimer
@@ -36,7 +35,7 @@ def shortCuts():
         pass
 
     mw = Gui.getMainWindow()
-    mdi = mw.findChild(QtGui.QMdiArea)
+    mdi = mw.findChild(QtWidgets.QMdiArea)
     paramGet = App.ParamGet("User parameter:BaseApp/ShortCuts/User")
 
     iconSvgNone = """<svg
@@ -203,7 +202,7 @@ def shortCuts():
     timer.setSingleShot(True)
     timer.timeout.connect(onDelay)
 
-    class ShortCutsEdit(QtGui.QLineEdit):
+    class ShortCutsEdit(QtWidgets.QLineEdit):
         """
         ShortCuts main line edit.
         """
@@ -228,7 +227,7 @@ def shortCuts():
                 completer.setCompletionPrefix("")
                 completer.complete()
             else:
-                QtGui.QLineEdit.keyPressEvent(self, e)
+                QtWidgets.QLineEdit.keyPressEvent(self, e)
 
     def globalShortcuts():
         """
@@ -345,7 +344,7 @@ def shortCuts():
 
         for i in sort:
             if i in actions:
-                command = QtGui.QTableWidgetItem()
+                command = QtWidgets.QTableWidgetItem()
                 text = actions[i].text()
                 text = text.replace("&", "")
                 command.setText(text)
@@ -357,7 +356,7 @@ def shortCuts():
                 else:
                     command.setIcon(QtGui.QIcon(iconPixNone))
 
-                shortcut = QtGui.QTableWidgetItem()
+                shortcut = QtWidgets.QTableWidgetItem()
 
                 if (i in currentLocal and
                         i in currentGlobal and
@@ -561,7 +560,7 @@ def shortCuts():
             for d in duplicates:
                 del currentCombinations[d]
 
-    completer = QtGui.QCompleter()
+    completer = QtWidgets.QCompleter()
     completer.setModel(model)
     completer.setMaxVisibleItems(16)
     completer.popup().setMinimumWidth(220)
@@ -635,7 +634,7 @@ def shortCuts():
 
     edit.returnPressed.connect(onReturnPressed)
 
-    buttonPref = QtGui.QToolButton()
+    buttonPref = QtWidgets.QToolButton()
     buttonPref.hide()
     buttonPref.setGeometry(60, 10, 24, 24)
     buttonPref.setStyleSheet(styleButtonPref)
@@ -650,7 +649,7 @@ def shortCuts():
         Delete existing preferences dialog if it exists.
         Open new preferences dialog.
         """
-        for i in mw.findChildren(QtGui.QDialog):
+        for i in mw.findChildren(QtWidgets.QDialog):
             if i.objectName() == "ShortCuts":
                 i.deleteLater()
             else:
@@ -666,7 +665,7 @@ def shortCuts():
     currentCombinations = {}
 
     if macOS:
-        menu = QtGui.QMenu(mw)
+        menu = QtWidgets.QMenu(mw)
         menu.setParent(mw)
         menu.setMinimumWidth(236)
         menu.setMinimumHeight(36)
@@ -686,7 +685,7 @@ def shortCuts():
         Restore default line edit size.
         Show or hide ShortCuts.
         """
-        mdi = mw.findChild(QtGui.QMdiArea)
+        mdi = mw.findChild(QtWidgets.QMdiArea)
 
         edit.setMinimumWidth(40)
         edit.setGeometry(10, 10, 40, 24)
@@ -742,7 +741,7 @@ def shortCuts():
         Preferences dialog.
         """
 
-        class DelaySpinBox(QtGui.QSpinBox):
+        class DelaySpinBox(QtWidgets.QSpinBox):
             """
             Delay SpinBox focus behaviour.
             """
@@ -756,13 +755,13 @@ def shortCuts():
                 if e.key() == QtCore.Qt.Key_Return:
                     buttonDone.setFocus()
                 else:
-                    QtGui.QSpinBox.keyPressEvent(self, e)
+                    QtWidgets.QSpinBox.keyPressEvent(self, e)
 
         def comboBox():
             """
             Workbench selector combo box.
             """
-            cBox = QtGui.QComboBox()
+            cBox = QtWidgets.QComboBox()
             cBox.setMinimumWidth(220)
 
             listWB = Gui.listWorkbenches()
@@ -815,7 +814,7 @@ def shortCuts():
             """
             Table of commands and shortcuts.
             """
-            table = QtGui.QTableWidget(0, 2)
+            table = QtWidgets.QTableWidget(0, 2)
             table.verticalHeader().setVisible(False)
             table.setHorizontalHeaderLabels(["Command", "Shortcut"])
             try:
@@ -942,7 +941,7 @@ def shortCuts():
             """
             paramGet.SetInt("Delay", i)
 
-        dialog = QtGui.QDialog(mw)
+        dialog = QtWidgets.QDialog(mw)
         dialog.resize(800, 450)
         dialog.setWindowTitle("ShortCuts")
         dialog.setObjectName("ShortCuts")
@@ -953,27 +952,27 @@ def shortCuts():
         table = tableWidget()
         table.setParent(dialog)
 
-        stats = QtGui.QLabel()
+        stats = QtWidgets.QLabel()
         stats.setAlignment(QtCore.Qt.AlignRight)
 
-        home = QtGui.QWidget(dialog)
-        layoutHome = QtGui.QVBoxLayout()
+        home = QtWidgets.QWidget(dialog)
+        layoutHome = QtWidgets.QVBoxLayout()
         home.setLayout(layoutHome)
 
-        settings = QtGui.QWidget(dialog)
-        layoutSettings = QtGui.QVBoxLayout()
+        settings = QtWidgets.QWidget(dialog)
+        layoutSettings = QtWidgets.QVBoxLayout()
         settings.setLayout(layoutSettings)
 
-        stack = QtGui.QStackedWidget(dialog)
+        stack = QtWidgets.QStackedWidget(dialog)
         stack.insertWidget(0, home)
         stack.insertWidget(1, settings)
 
-        buttonClose = QtGui.QPushButton("Close", home)
-        buttonSettings = QtGui.QPushButton("Settings", home)
-        buttonDone = QtGui.QPushButton("Done", settings)
+        buttonClose = QtWidgets.QPushButton("Close", home)
+        buttonSettings = QtWidgets.QPushButton("Settings", home)
+        buttonDone = QtWidgets.QPushButton("Done", settings)
 
-        labelDelay = QtGui.QLabel("Key delay:", dialog)
-        checkDelay = QtGui.QCheckBox(dialog)
+        labelDelay = QtWidgets.QLabel("Key delay:", dialog)
+        checkDelay = QtWidgets.QCheckBox(dialog)
         checkDelay.stateChanged.connect(onCheckDelay)
 
         spinDelay = DelaySpinBox()
@@ -983,17 +982,17 @@ def shortCuts():
         spinDelay.setSuffix(" ms")
         spinDelay.valueChanged.connect(onSpinDelay)
 
-        layout = QtGui.QVBoxLayout()
+        layout = QtWidgets.QVBoxLayout()
         dialog.setLayout(layout)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(stack)
 
-        layoutScope = QtGui.QHBoxLayout()
+        layoutScope = QtWidgets.QHBoxLayout()
         layoutScope.addWidget(cBox)
         layoutScope.addStretch(1)
         layoutScope.addWidget(stats)
 
-        layoutBottom = QtGui.QHBoxLayout()
+        layoutBottom = QtWidgets.QHBoxLayout()
         layoutBottom.addWidget(buttonSettings)
         layoutBottom.addStretch(1)
         layoutBottom.addWidget(buttonClose)
@@ -1002,22 +1001,22 @@ def shortCuts():
         layoutHome.addWidget(table)
         layoutHome.insertLayout(2, layoutBottom)
 
-        layoutSettingsBottom = QtGui.QHBoxLayout()
+        layoutSettingsBottom = QtWidgets.QHBoxLayout()
         layoutSettingsBottom.addWidget(buttonDone)
         layoutSettingsBottom.addStretch(1)
 
-        layoutDelay = QtGui.QHBoxLayout()
+        layoutDelay = QtWidgets.QHBoxLayout()
         layoutDelay.insertWidget(0, labelDelay)
         layoutDelay.addStretch(1)
         layoutDelay.insertWidget(2, checkDelay)
 
-        layoutDelaySpin = QtGui.QHBoxLayout()
+        layoutDelaySpin = QtWidgets.QHBoxLayout()
         layoutDelaySpin.addStretch(1)
         layoutDelaySpin.insertWidget(1, spinDelay)
 
-        groupTrigger = QtGui.QGroupBox("Autorun command")
+        groupTrigger = QtWidgets.QGroupBox("Autorun command")
 
-        layoutTrigger = QtGui.QVBoxLayout()
+        layoutTrigger = QtWidgets.QVBoxLayout()
         groupTrigger.setLayout(layoutTrigger)
 
         layoutTrigger.insertLayout(0, layoutDelay)

@@ -221,11 +221,8 @@ def showCheatSheet(keyboard, title):
     try:
         from PySide import QtPrintSupport
     except Exception:
-        try:
-            from PySide6 import QtPrintSupport
-        except Exception:
-            printShortcuts()
-            return
+        printShortcuts()
+        return
 
     rows = keyboard.cheat_entries() if hasattr(keyboard, "cheat_entries") else []
 
