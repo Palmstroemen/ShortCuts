@@ -9,25 +9,23 @@
     shortcuts directly on the keyboard, and a printable cheat sheet. It also
     keeps the original Shift+Q command overlay.
   </description>
-  <version>1.0.0</version>
-  <date>2026-11-18</date>
+  <version>1.1.0</version>
+  <date>2026-12-23</date>
   <maintainer email="Palmstroemen@users.noreply.github.com">Palmstroemen</maintainer>
   <license file="License/lgpl-2.1.txt">LGPL-2.1-or-later</license>
-  <url type="repository" branch="master">https://github.com/Palmstroemen/ShortCuts.git</url>
+  <freecadmin>1.0.0</freecadmin>
+  <pythonmin>3.8.0</pythonmin>
+  <url type="repository" branch="master">https://github.com/Palmstroemen/ShortCuts</url>
   <url type="readme">https://raw.githubusercontent.com/Palmstroemen/ShortCuts/master/README.md</url>
   <url type="bugtracker">https://github.com/Palmstroemen/ShortCuts/issues</url>
   <icon>freecad/ShortCuts/Resources/icons/ShortCuts.svg</icon>
   <author>triplus</author>
+  <author email="Palmstroemen@users.noreply.github.com">Palmstroemen</author>
   <content>
     <other>
-      <name>ShortCuts</name>
-      <description>Keyboard shortcut manager, keyboard view and cheat sheet.</description>
       <tag>shortcuts</tag>
       <tag>keyboard</tag>
       <tag>productivity</tag>
-      <freecadmin>1.0.0</freecadmin>
-      <icon>freecad/ShortCuts/Resources/icons/ShortCuts.svg</icon>
-      <subdirectory>./</subdirectory>
     </other>
   </content>
 </package>
