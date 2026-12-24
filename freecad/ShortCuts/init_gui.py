@@ -1107,6 +1107,17 @@ def shortCuts():
         if mw.property("eventLoop"):
             onStart()
 
+    # Import ShortCuts_Gui now, at GUI start-up, so it registers the
+    # manager command and its Tools-menu manipulator before the first
+    # workbench activation builds the menu bar. A manipulator added later
+    # (from the event-loop timer below) would only appear after the next
+    # workbench switch.
+    try:
+        from freecad.ShortCuts import ShortCuts_Gui  # noqa: F401
+    except Exception as exc:
+        App.Console.PrintWarning(
+            "ShortCuts: manager registration deferred (%s).\n" % exc)
+
     startTimer = delayTimer()
     startTimer.timeout.connect(onPreStart)
     startTimer.start(500)

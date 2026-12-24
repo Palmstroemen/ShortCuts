@@ -1194,12 +1194,8 @@ def accessoriesMenu():
             mw.workbenchActivated.connect(addMenu)
 
 
-manipulator = None
-
-
 def onStart():
-    """Start shortcuts."""
-    global manipulator
+    """Start the keyboard-display updates once the GUI is ready."""
     start = False
     try:
         mw.workbenchActivated
@@ -1211,17 +1207,6 @@ def onStart():
         timer.stop()
         timer.deleteLater()
         onWorkbench()
-
-        if not Gui.Command.get("ShortCuts_Manager"):
-            Gui.addCommand("ShortCuts_Manager", ShortCutsManagerCommand())
-
-        if (hasattr(Gui, "addWorkbenchManipulator")
-                and Gui.Command.get("ShortCuts_Manager")):
-            manipulator = ShortCutsManipulator()
-            Gui.addWorkbenchManipulator(manipulator)
-        else:
-            accessoriesMenu()
-
         mw.workbenchActivated.connect(onWorkbench)
 
 
@@ -1234,3 +1219,30 @@ def onPreStart():
 timer = QtCore.QTimer()
 timer.timeout.connect(onPreStart)
 timer.start(500)
+
+
+manipulator = None
+
+
+def registerManager():
+    """Register the manager command and add it to the Tools menu.
+
+    Called at import so the workbench manipulator is installed before the
+    first workbench activation builds the menu bar; a manipulator added
+    later only takes effect on the next activation. Registering a command
+    is cheap and builds no widgets (the dialog is created in Activated)."""
+    global manipulator
+
+    if not Gui.Command.get("ShortCuts_Manager"):
+        Gui.addCommand("ShortCuts_Manager", ShortCutsManagerCommand())
+
+    if (hasattr(Gui, "addWorkbenchManipulator")
+            and Gui.Command.get("ShortCuts_Manager")):
+        if manipulator is None:
+            manipulator = ShortCutsManipulator()
+            Gui.addWorkbenchManipulator(manipulator)
+    else:
+        accessoriesMenu()
+
+
+registerManager()
